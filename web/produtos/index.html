@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produtos Cadastrados | Sistema</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <a href="../index.html" class="back-link">← Voltar para Menu</a>
+                <a href="../cadastro/index.html" class="new-item-btn">+ Novo Produto</a>
+            </div>
+            <h1>Produtos Cadastrados</h1>
+            <p>Lista de todos os itens disponíveis no sistema.</p>
+        </header>
+
+        <main>
+            <div class="products-grid" id="productsGrid">
+                <!-- Example Mock Cards shown before Request completes or fails -->
+                <div class="product-card">
+                    <div class="product-info">
+                        <h3>Produto Exemplo</h3>
+                        <p class="desc">Apenas um exemplo para mostrar o design do card de produto.</p>
+                    </div>
+                    <div class="product-price">R$ 1.999,00</div>
+                </div>
+            </div>
+            <div id="loading" class="loading-state">Tentando carregar do servidor backend...</div>
+        </main>
+    </div>
+
+    <script>
+        async function fetchProducts() {
+            try {
+                // Adjust route to match your future/current API
+                const response = await fetch('http://localhost:3000/api/produtos');
+                if (response.ok) {
+                    const data = await response.json();
+                    renderProducts(data);
+                } else {
+                    document.getElementById('loading').textContent = 'Erro ao buscar do servidor. Mostrando apenas Exemplo Visual.';
+                }
+            } catch (err) {
+                console.log(err);
+                document.getElementById('loading').textContent = 'Backend indisponível (ou rotas ausentes). Mostrando Produto Exemplo na tela!';
+            }
+        }
+
+        function renderProducts(produtos) {
+            const grid = document.getElementById('productsGrid');
+            if (!Array.isArray(produtos)) return;
+
+            if (produtos.length === 0) {
+                grid.innerHTML = '<p class="empty-state">Nenhum produto cadastrado até o momento.</p>';
+                document.getElementById('loading').style.display = 'none';
+                return;
+            }
+            // Fill with backend array
+            grid.innerHTML = produtos.map(p => `
+                <div class="product-card">
+                    <div class="product-info">
+                        <h3>${p.nome || 'Produto sem Nome'}</h3>
+                        <p class="desc">${p.descricao || 'Sem descrição fornecida.'}</p>
+                    </div>
+                    <div class="product-price">R$ ${Number(p.preco || 0).toFixed(2).replace('.', ',')}</div>
+                </div>
+            `).join('');
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        fetchProducts();
+    </script>
+</body>
+
+</html>

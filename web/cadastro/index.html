@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Produto | Sistema de Produtos</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-link">← Voltar para Menu</a>
+            <h1>Cadastrar Produto</h1>
+            <p>Preencha os dados abaixo para adicionar um novo item.</p>
+        </header>
+
+        <main>
+            <form id="productForm" class="form-container">
+                <div class="form-group">
+                    <label for="nome">Nome do Produto</label>
+                    <input type="text" id="nome" name="nome" placeholder="Ex: Notebook Galaxy Book 3" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="preco">Preço (R$)</label>
+                    <input type="number" id="preco" name="preco" step="0.01" placeholder="0.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" name="descricao" rows="4"
+                        placeholder="Detalhes técnicos, cor, modelo, etc..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">Salvar Produto</button>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btn = e.target.querySelector('.btn-submit');
+            btn.textContent = 'Gravando Produto...';
+            const originalText = 'Salvar Produto';
+
+            try {
+                const data = {
+                    nome: document.getElementById('nome').value,
+                    preco: parseFloat(document.getElementById('preco').value),
+                    descricao: document.getElementById('descricao').value
+                };
+
+                // Exemplo POST para o backend da rota em construcao
+                const response = await fetch('http://localhost:3000/api/produtos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Produto salvo com sucesso!');
+                    e.target.reset();
+                } else {
+                    alert('Erro ou rota do backend indisponível para salvar o produto.');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Backend (api) fora do ar ou não existe rota POST em /api/produtos.\n\nFormulário de cadastro lido com sucesso (Apenas UI demonstrativa) !');
+            } finally {
+                btn.textContent = originalText;
+            }
+        });
+    </script>
+</body>
+
+</html>
